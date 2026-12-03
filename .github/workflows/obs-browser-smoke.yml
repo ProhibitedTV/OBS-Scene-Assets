@@ -38,6 +38,7 @@ jobs:
           export XDG_CONFIG_HOME="$RUNNER_TEMP/isolated-obs"
           export XDG_CACHE_HOME="$RUNNER_TEMP/isolated-obs-cache"
           export OBS_SMOKE_OUTPUT="$RUNNER_TEMP/obs-smoke"
+          export LIBGL_ALWAYS_SOFTWARE=1
           mkdir -p "$OBS_SMOKE_OUTPUT" "$XDG_CONFIG_HOME/obs-studio/plugin_config/obs-websocket"
           python - <<'PY'
           import json, os, secrets
@@ -48,17 +49,19 @@ jobs:
             server_port=45844, alerts_enabled=False, auth_required=True,
             server_password=secrets.token_urlsafe(32))))
           settings.chmod(0o600)
-          (root / "global.ini").write_text("[General]\nFirstRun=false\n")
+          (root / "global.ini").write_text("[General]\nFirstRun=false\nBrowserHWAccel=false\n")
           PY
           xvfb-run -a -s "-screen 0 1920x1080x24" bash -c '
             set -euo pipefail
-            obs --multi --disable-shutdown-check --disable-missing-files-check >"$OBS_SMOKE_OUTPUT/obs.log" 2>&1 &
+            obs --multi --disable-shutdown-check --disable-missing-files-check --verbose >"$OBS_SMOKE_OUTPUT/obs.log" 2>&1 &
             obs_pid=$!
             trap "kill $obs_pid 2>/dev/null || true" EXIT
             python scripts/test-obs-starting-soon.py assets/scenes/starting-soon.html
           '
-          tesseract "$OBS_SMOKE_OUTPUT/native-start.png" stdout 2>/dev/null | grep -qi 'OBS Native Test'
-          tesseract "$OBS_SMOKE_OUTPUT/native-ready.png" stdout 2>/dev/null | grep -qi 'Ready to go live'
+          start_text=$(tesseract "$OBS_SMOKE_OUTPUT/native-start.png" stdout 2>/dev/null)
+          ready_text=$(tesseract "$OBS_SMOKE_OUTPUT/native-ready.png" stdout 2>/dev/null)
+          grep -qi 'OBS Native Test' <<< "$start_text"
+          grep -qi 'Ready to go live' <<< "$ready_text"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
