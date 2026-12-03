@@ -1,0 +1,68 @@
+name: Native OBS Browser Source smoke
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "assets/scenes/starting-soon.html"
+      - "scripts/test-obs-starting-soon.py"
+      - ".github/workflows/obs-browser-smoke.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  obs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned OBS and validation dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          pkg="$RUNNER_TEMP/obs-32.2.2.deb"
+          curl --fail --location --retry 2 --silent --show-error \
+            'https://github.com/obsproject/obs-studio/releases/download/32.2.2/OBS-Studio-32.2.2-Ubuntu-24.04-x86_64.deb' -o "$pkg"
+          echo "b6557ca2059287210332accc94c267094050489cffffc5c832e746e3a418dab0  $pkg" | sha256sum -c -
+          sudo apt-get update -qq
+          sudo apt-get install -y "$pkg" xvfb xauth tesseract-ocr
+          python -m pip install 'websockets>=15,<18' 'Pillow>=11,<13'
+      - name: Capture the real OBS Browser Source
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/isolated-obs"
+          export XDG_CACHE_HOME="$RUNNER_TEMP/isolated-obs-cache"
+          export OBS_SMOKE_OUTPUT="$RUNNER_TEMP/obs-smoke"
+          mkdir -p "$OBS_SMOKE_OUTPUT" "$XDG_CONFIG_HOME/obs-studio/plugin_config/obs-websocket"
+          python - <<'PY'
+          import json, os, secrets
+          from pathlib import Path
+          root = Path(os.environ["XDG_CONFIG_HOME"]) / "obs-studio"
+          settings = root / "plugin_config/obs-websocket/config.json"
+          settings.write_text(json.dumps(dict(server_enabled=True, first_load=False,
+            server_port=45844, alerts_enabled=False, auth_required=True,
+            server_password=secrets.token_urlsafe(32))))
+          settings.chmod(0o600)
+          (root / "global.ini").write_text("[General]\nFirstRun=false\n")
+          PY
+          xvfb-run -a -s "-screen 0 1920x1080x24" bash -c '
+            set -euo pipefail
+            obs --multi --disable-shutdown-check --disable-missing-files-check >"$OBS_SMOKE_OUTPUT/obs.log" 2>&1 &
+            obs_pid=$!
+            trap "kill $obs_pid 2>/dev/null || true" EXIT
+            python scripts/test-obs-starting-soon.py assets/scenes/starting-soon.html
+          '
+          tesseract "$OBS_SMOKE_OUTPUT/native-start.png" stdout 2>/dev/null | grep -qi 'OBS Native Test'
+          tesseract "$OBS_SMOKE_OUTPUT/native-ready.png" stdout 2>/dev/null | grep -qi 'Ready to go live'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-obs-starting-soon
+          path: |
+            ${{ runner.temp }}/obs-smoke/*.png
+            ${{ runner.temp }}/obs-smoke/obs.log
