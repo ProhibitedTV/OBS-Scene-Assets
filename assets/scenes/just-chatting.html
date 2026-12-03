@@ -16,7 +16,7 @@ Preview: previews/scenes/just-chatting.png
   <title>Just Chatting Scene</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600&display=swap');
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -28,7 +28,7 @@ Preview: previews/scenes/just-chatting.png
       display: flex;
       align-items: center;
       justify-content: center;
-      font-family: 'DM Sans', sans-serif;
+      font-family: system-ui, sans-serif;
     }
 
     .grid {
@@ -36,7 +36,7 @@ Preview: previews/scenes/just-chatting.png
       grid-template-columns: 3fr 2fr;
       gap: 2.2rem;
       width: 80vw;
-      max-width: 1300px;
+      max-width: 1550px;
     }
 
     .panel {
@@ -59,7 +59,11 @@ Preview: previews/scenes/just-chatting.png
     }
 
     .video-area {
-      flex: 1;
+      flex: none;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 45vh;
+      min-height: 18vh;
       border-radius: 20px;
       border: 2px dashed rgba(96, 165, 250, 0.4);
       background: rgba(30, 41, 59, 0.5);
@@ -99,6 +103,11 @@ Preview: previews/scenes/just-chatting.png
       border: 1px solid rgba(251, 191, 36, 0.25);
       color: #fde68a;
     }
+    @media (max-width: 950px) {
+      .grid { width: 92vw; gap: 1rem; grid-template-columns: minmax(0,3fr) minmax(0,2fr); }
+      .panel { padding: 1rem; gap: .8rem; min-width: 0; }
+      .agenda-item, .chat-item { padding: .55rem .65rem; overflow-wrap: anywhere; }
+    }
   </style>
 </head>
 <body>
@@ -113,7 +122,7 @@ Preview: previews/scenes/just-chatting.png
       </div>
     </section>
     <aside class="panel">
-      <h2>Live Chat</h2>
+      <h2>Chat preview</h2>
       <div class="chat-list">
         <div class="chat-item"><strong>viewer01:</strong> Loving the new layout!</div>
         <div class="chat-item"><strong>modJess:</strong> Drop your questions in chat!</div>

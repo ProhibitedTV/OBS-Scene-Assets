@@ -12,126 +12,138 @@ Preview: previews/scenes/starting-soon.png
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>Starting Soon Scene</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Changa+One&family=Work+Sans:wght@400;600&display=swap');
-
-    :root {
-      --bg: radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.2), transparent 60%),
-        radial-gradient(circle at 80% 30%, rgba(244, 114, 182, 0.25), transparent 70%),
-        linear-gradient(135deg, #020617, #0f172a 40%, #0b1120 75%);
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--bg);
-      color: #f8fafc;
-      overflow: hidden;
-    }
-
-    .container {
-      text-align: center;
-      display: grid;
-      gap: 2rem;
-      padding: 4rem 6rem;
-      border-radius: 30px;
-      background: rgba(15, 23, 42, 0.65);
-      backdrop-filter: blur(18px);
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      box-shadow: 0 35px 120px rgba(15, 23, 42, 0.6);
-    }
-
-    .title {
-      font-family: 'Changa One', cursive;
-      font-size: 6vw;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-    }
-
-    .subtitle {
-      font-family: 'Work Sans', sans-serif;
-      font-size: 1.2rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      opacity: 0.8;
-    }
-
-    .countdown {
-      font-family: 'Work Sans', sans-serif;
-      font-size: 3vw;
-      font-weight: 600;
-      letter-spacing: 0.18em;
-    }
-
-    .socials {
-      display: flex;
-      justify-content: center;
-      gap: 2rem;
-      text-transform: uppercase;
-      font-size: 0.95rem;
-      letter-spacing: 0.12em;
-      opacity: 0.7;
-    }
-
-    .glow {
-      position: absolute;
-      width: 60vw;
-      height: 60vw;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(59, 130, 246, 0.2), transparent 60%);
-      filter: blur(60px);
-      animation: rotate 30s linear infinite;
-      pointer-events: none;
-    }
-
-    @keyframes rotate {
-      0% {
-        transform: rotate(0deg);
-      }
-      100% {
-        transform: rotate(360deg);
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starting Soon Scene</title>
+<style>
+:root{color-scheme:dark;--accent:#68ede1;--paper:#f4fbff;--muted:#abc4d0;--ink:#08141f}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden}
+body{
+  color:var(--paper);font:500 16px system-ui,sans-serif;
+  background:radial-gradient(ellipse at 74% 45%,#173744 0%,#0b1e2a 38%,#08141f 70%,#050d15 100%);
+}
+.grid,.sweep,.scope{position:absolute;pointer-events:none}
+.grid{inset:0;background:linear-gradient(90deg,#bedfff10 1px,transparent 1px),linear-gradient(#bedfff10 1px,transparent 1px);background-size:3.8vw 3.8vw;mask-image:linear-gradient(120deg,transparent 15%,black 85%)}
+.sweep{inset:13% -15% auto;width:130%;height:1px;background:#b6f9ff58;transform:rotate(-17deg);animation:sweep 15s linear infinite;opacity:.6}
+.scope{border-radius:50%;width:49vmin;height:49vmin;right:10%;top:50%;transform:translateY(-50%);display:grid;place-items:center}
+.scope svg{display:block;width:100%;height:100%;overflow:visible}
+.orbit{transform-origin:200px 200px;animation:orbit 22s linear infinite}
+.orbit.alt{animation-duration:36s;animation-direction:reverse}
+.frame{position:absolute;inset:5%;display:grid;grid-template-rows:auto 1fr auto;gap:2.4vh;border:1px solid #a4dce448;padding:3.2vh 3.3vw;overflow:hidden}
+.frame::before,.frame::after{content:"";position:absolute;width:4.3vw;height:4.3vh;pointer-events:none;border-color:var(--accent);border-style:solid}
+.frame::before{left:0;top:0;border-width:2px 0 0 2px}
+.frame::after{right:0;bottom:0;border-width:0 2px 2px 0}
+.mono{font:650 clamp(10px,1.35vw,24px)/1.15 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.13em;text-transform:uppercase}
+header,footer{display:flex;justify-content:space-between;align-items:center;gap:3vw;color:var(--muted);min-width:0}
+.channel,.check,.cue{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.check{display:flex;gap:.65ch;align-items:center;flex-shrink:0;color:var(--paper)}
+.dot{width:.6em;height:.6em;background:var(--accent);border-radius:50%;box-shadow:0 0 1.1em var(--accent);animation:pulse 3s ease-in-out infinite}
+main{display:flex;flex-direction:column;justify-content:center;gap:1.7vh;min-height:0;width:58%;z-index:1}
+.eyebrow{color:var(--paper);border-left:3px solid var(--accent);padding-left:.7em}
+h1{font-size:clamp(24px,7.4vw,142px);line-height:.9;letter-spacing:-.062em;margin:0;font-weight:850;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+p{margin:0}
+.subtitle{font-size:clamp(13px,1.65vw,31px);line-height:1.3;color:var(--muted);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.timer-row{display:flex;align-items:baseline;gap:1.4vw;margin-top:1vh;min-width:0}
+time{color:var(--paper);font:700 clamp(24px,4.1vw,79px)/1 ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums}
+.timer-label{color:var(--muted);font-size:clamp(9px,.93vw,18px)}
+.track{height:4px;width:min(100%,29vw);background:#c9efff25;overflow:hidden}
+.track i{display:block;background:var(--accent);height:100%;width:100%;transform-origin:left;transform:scaleX(var(--progress,0));transition:transform .35s linear}
+footer{padding-top:2vh;border-top:1px solid #b3e6ff43}
+.cue{min-width:0;color:var(--paper)}
+.cue::before{content:"// ";color:var(--accent)}
+.index{flex-shrink:0}
+[data-phase=ready] .dot{animation:none}
+[data-phase=ready] .eyebrow{border-left-color:var(--paper)}
+[data-motion=off] *,[data-paused=true] *{animation-play-state:paused!important;transition:none!important}
+[data-motion=off] .sweep{display:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.sweep{display:none}}
+@media(orientation:portrait){main{width:95%;text-shadow:0 2px 10px var(--ink)}.scope{opacity:.45;right:3%;width:62vw;height:62vw;top:62%}h1{font-size:11vw}.track{width:52vw}.frame{padding:4vw}.timer-label,.mono{letter-spacing:.07em}}
+@keyframes orbit{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{opacity:.48}}
+@keyframes sweep{from{transform:translateY(-15vh) rotate(-17deg)}to{transform:translateY(115vh) rotate(-17deg)}}
+</style>
 </head>
-<body>
-  <div class="glow" aria-hidden="true"></div>
-  <div class="container">
-    <div class="subtitle">Welcome to the channel</div>
-    <div class="title">Starting Soon</div>
-    <div class="countdown" id="countdown">05:00</div>
-    <div class="socials">
-      <span>@YourHandle</span>
-      <span>Discord.gg/yourserver</span>
-      <span>#StayCreative</span>
-    </div>
-  </div>
-  <script>
-    const countdownElement = document.getElementById('countdown');
-    let totalSeconds = 5 * 60;
-
-    function updateCountdown() {
-      const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
-      const seconds = String(totalSeconds % 60).padStart(2, '0');
-      countdownElement.textContent = `${minutes}:${seconds}`;
-
-      if (totalSeconds > 0) {
-        totalSeconds -= 1;
-      }
+<body data-phase="countdown">
+<div class="grid" aria-hidden="true"></div><div class="sweep" aria-hidden="true"></div>
+<div class="scope" aria-hidden="true">
+<svg viewBox="0 0 400 400" fill="none">
+  <g stroke="#b9e7f1" opacity=".29"><circle cx="200" cy="200" r="192"/><circle cx="200" cy="200" r="152"/><circle cx="200" cy="200" r="92"/><path d="M200 5v43m0 304v43M5 200h43m304 0h43M92 92l30 30m156 156 30 30m0-216-30 30M122 278l-30 30"/></g>
+  <g class="orbit" stroke="var(--accent)" stroke-width="3" opacity=".91"><circle cx="200" cy="200" r="176" stroke-dasharray="4 11 100 992"/><path d="M200 24l-8-10m8 10 8-10"/></g>
+  <g class="orbit alt" stroke="#c5e7f4" stroke-width="2" opacity=".72"><circle cx="200" cy="200" r="126" stroke-dasharray="98 37 6 651"/><path d="M200 71h14m-7-7v14"/></g>
+  <path d="M170 200h60m-30-30v60M164 156h-8v8m80-8h8v8m-88 72v8h8m72 0h8v-8" stroke="#bceef4" opacity=".75"/>
+  <circle cx="200" cy="200" r="5" fill="var(--accent)"/>
+</svg>
+</div>
+<div class="frame">
+<header class="mono"><div class="channel" id="channel">Channel standby</div><div class="check"><i class="dot" aria-hidden="true"></i><span id="status">Signal ready</span></div></header>
+<main>
+  <p class="eyebrow mono" id="eyebrow">Stand by</p>
+  <h1 id="title">Starting Soon</h1>
+  <p class="subtitle" id="subtitle">Thanks for tuning in. We’ll be with you shortly.</p>
+  <div class="timer-row"><time id="countdown">05:00</time><span class="timer-label mono" id="timer-label">Until go-live</span></div>
+  <div class="track" aria-hidden="true"><i></i></div>
+</main>
+<footer class="mono"><span class="cue" id="cue">Warm up the chat</span><span class="index" id="cue-index">01 / 03</span></footer>
+</div>
+<script>
+(() => {
+  const params=new URLSearchParams(location.search);
+  const root=document.body, $=id=>document.getElementById(id);
+  const text=(key, fallback, max)=>((params.get(key)||"").trim().slice(0,max)||fallback);
+  const cssColor=(params.get("accent")||"").trim().replace(/^#/,"");
+  if (/^(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(cssColor)) root.style.setProperty("--accent","#"+cssColor);
+  if (params.get("motion")==="off") root.dataset.motion="off";
+  $("title").textContent=text("title","Starting Soon",85);
+  $("subtitle").textContent=text("subtitle","Thanks for tuning in. We’ll be with you shortly.",140);
+  $("channel").textContent=text("headline","Channel standby",60);
+  const custom=(params.get("items")||"").slice(0,1000).split("|").map(x=>x.trim().slice(0,90)).filter(Boolean).slice(0,8);
+  const cues=custom.length?custom:["Warm up the chat","Audio and video check","Stay tuned"];
+  const max=86400;
+  function duration(raw) {
+    if (/^\d{1,5}$/.test(raw)) return Number(raw)<=max?Number(raw):null;
+    if (!/^\d{1,2}(?::\d{2}){1,2}$/.test(raw)) return null;
+    const parts=raw.split(":").map(Number);
+    if (parts.slice(1).some(n=>n>=60)) return null;
+    const n=parts.reduce((a,b)=>a*60+b,0);
+    return n<=max?n:null;
+  }
+  const seconds=duration((params.get("timer")||"").trim())??300;
+  const now=Date.now(), utc=(params.get("target")||"").trim();
+  const parsed=/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(utc)?Date.parse(utc):NaN;
+  const fixed=Number.isFinite(parsed)&&new Date(parsed).toISOString()===utc.replace("Z",".000Z")&&parsed-now<=max*1000;
+  const end=fixed?parsed:now+seconds*1000;
+  const span=Math.max(1,end-now);
+  const pad=n=>String(n).padStart(2,"0");
+  let timerId=null, lastSecond=-1, lastCue=-1, obsVisible=true;
+  function tick(){
+    clearTimeout(timerId); timerId=null;
+    if(document.hidden||!obsVisible) return;
+    const t=Date.now(), remain=Math.max(0,Math.ceil((end-t)/1000)), cue=Math.max(0,Math.floor((t-now)/6500))%cues.length;
+    if (remain!==lastSecond){
+      const hours=Math.floor(remain/3600), minutes=Math.floor(remain/60)%60;
+      $("countdown").textContent=(hours?pad(hours)+":":"")+pad(minutes)+":"+pad(remain%60);
+      $("countdown").dateTime="PT"+remain+"S";
+      root.style.setProperty("--progress",String(Math.max(0,Math.min(1,(t-now)/span))));
+      root.dataset.phase=remain?"countdown":"ready";
+      $("eyebrow").textContent=remain?"Stand by":"Ready";
+      $("timer-label").textContent=remain?"Until go-live":"Ready to go live";
+      lastSecond=remain;
     }
-
-    updateCountdown();
-    setInterval(updateCountdown, 1000);
-  </script>
+    if(cue!==lastCue){$("cue").textContent=cues[cue];$("cue-index").textContent=pad(cue+1)+" / "+pad(cues.length);lastCue=cue}
+    timerId=setTimeout(tick,remain?Math.max(30,Math.min(1000,end-t-((remain-1)*1000))):Math.max(30,6500-((t-now)%6500)));
+  }
+  function refreshVisibility(){root.dataset.paused=String(document.hidden||!obsVisible);tick()}
+  document.addEventListener("visibilitychange",refreshVisibility);
+  window.addEventListener("obsSourceVisibleChanged",event=>{
+    if(typeof event.detail?.visible!=="boolean") return;
+    obsVisible=event.detail.visible;
+    refreshVisibility();
+  });
+  window.addEventListener("pagehide",()=>clearTimeout(timerId));
+  window.addEventListener("pageshow",refreshVisibility);
+  refreshVisibility();
+})();
+</script>
 </body>
 </html>

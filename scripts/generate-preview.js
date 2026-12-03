@@ -28,6 +28,10 @@ async function generateForAsset(asset, browser) {
 async function main() {
   const regenerateAll = process.argv.includes('--all');
   const assets = loadAssets().filter((asset) => regenerateAll || !fs.existsSync(getPreviewPath(asset)));
+  if (assets.length === 0) {
+    console.log("All asset previews already exist; no browser launch needed.");
+    return;
+  }
   const browser = await puppeteer.launch({ headless: true });
   for (const asset of assets) {
     try {

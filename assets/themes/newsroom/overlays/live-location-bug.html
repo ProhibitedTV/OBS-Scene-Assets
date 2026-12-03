@@ -99,14 +99,14 @@ Preview: previews/themes/newsroom/overlays/live-location-bug.png
   <script>
     const params = new URLSearchParams(window.location.search);
     const label = params.get('label');
-    const location = params.get('location');
+    const locationLabel = params.get('location');
 
     if (label) {
       document.getElementById('label').textContent = label;
     }
 
-    if (location) {
-      document.getElementById('location').textContent = location;
+    if (locationLabel) {
+      document.getElementById('location').textContent = locationLabel;
     }
   </script>
 </body>

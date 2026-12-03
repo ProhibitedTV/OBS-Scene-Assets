@@ -1,0 +1,129 @@
+name: Native OBS Browser Source smoke
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "assets/scenes/starting-soon.html"
+      - "scripts/test-obs-starting-soon.py"
+      - "scripts/audit-obs-scenes.py"
+      - "scripts/install-obs-ci.sh"
+      - "assets/**/scenes/**"
+      - ".github/workflows/obs-browser-smoke.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  obs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned OBS and validation dependencies
+        shell: bash
+        run: bash scripts/install-obs-ci.sh
+      - name: Capture the real OBS Browser Source
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/isolated-obs"
+          export XDG_CACHE_HOME="$RUNNER_TEMP/isolated-obs-cache"
+          export OBS_SMOKE_OUTPUT="$RUNNER_TEMP/obs-smoke"
+          export LIBGL_ALWAYS_SOFTWARE=1
+          mkdir -p "$OBS_SMOKE_OUTPUT" "$XDG_CONFIG_HOME/obs-studio/plugin_config/obs-websocket"
+          python - <<'PY'
+          import json, os, secrets
+          from pathlib import Path
+          root = Path(os.environ["XDG_CONFIG_HOME"]) / "obs-studio"
+          settings = root / "plugin_config/obs-websocket/config.json"
+          settings.write_text(json.dumps(dict(server_enabled=True, first_load=False,
+            server_port=45844, alerts_enabled=False, auth_required=True,
+            server_password=secrets.token_urlsafe(32))))
+          settings.chmod(0o600)
+          (root / "global.ini").write_text("[General]\nFirstRun=false\nBrowserHWAccel=false\n")
+          PY
+          xvfb-run -a -s "-screen 0 1920x1080x24" bash -c '
+            set -euo pipefail
+            obs --multi --disable-shutdown-check --disable-missing-files-check --verbose >"$OBS_SMOKE_OUTPUT/obs.log" 2>&1 &
+            obs_pid=$!
+            trap "kill $obs_pid 2>/dev/null || true" EXIT
+            python scripts/test-obs-starting-soon.py assets/scenes/starting-soon.html
+          '
+          start_text=$(tesseract "$OBS_SMOKE_OUTPUT/native-start.png" stdout 2>/dev/null)
+          ready_text=$(tesseract "$OBS_SMOKE_OUTPUT/native-ready.png" stdout 2>/dev/null)
+          grep -qi 'OBS Native' <<< "$start_text"
+          grep -qiw 'Test' <<< "$start_text"
+          grep -qi 'Ready to go live' <<< "$ready_text"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-obs-starting-soon
+          path: |
+            ${{ runner.temp }}/obs-smoke/*.png
+            ${{ runner.temp }}/obs-smoke/obs.log
+
+  catalog:
+    name: OBS local scene audit / shard ${{ matrix.shard }}
+    needs: obs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      max-parallel: 4
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Generate the exact catalog
+        run: node scripts/asset-tools.js generate
+      - name: Install pinned OBS and validation dependencies
+        run: bash scripts/install-obs-ci.sh
+      - name: Render the scene shard as local-file sources
+        timeout-minutes: 10
+        shell: bash
+        env:
+          SCENE_SHARD: ${{ matrix.shard }}
+        run: |
+          set -euo pipefail
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/isolated-obs"
+          export XDG_CACHE_HOME="$RUNNER_TEMP/isolated-obs-cache"
+          export OBS_SMOKE_OUTPUT="$RUNNER_TEMP/obs-smoke"
+          export LIBGL_ALWAYS_SOFTWARE=1
+          mkdir -p "$OBS_SMOKE_OUTPUT" "$XDG_CONFIG_HOME/obs-studio/plugin_config/obs-websocket"
+          python - <<'PY'
+          import json, os, secrets
+          from pathlib import Path
+          root = Path(os.environ["XDG_CONFIG_HOME"]) / "obs-studio"
+          settings = root / "plugin_config/obs-websocket/config.json"
+          settings.write_text(json.dumps(dict(server_enabled=True, first_load=False,
+            server_port=45844, alerts_enabled=False, auth_required=True,
+            server_password=secrets.token_urlsafe(32))))
+          settings.chmod(0o600)
+          (root / "global.ini").write_text("[General]\nFirstRun=false\nBrowserHWAccel=false\n")
+          PY
+          xvfb-run -a -s "-screen 0 1920x1080x24" bash -c '
+            set -euo pipefail
+            obs --multi --disable-shutdown-check --disable-missing-files-check --verbose >"$OBS_SMOKE_OUTPUT/obs.log" 2>&1 &
+            obs_pid=$!
+            trap "kill $obs_pid 2>/dev/null || true" EXIT
+            python scripts/audit-obs-scenes.py --shard "$SCENE_SHARD" --shards 8
+          '
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-obs-scenes-${{ matrix.shard }}
+          path: |
+            ${{ runner.temp }}/obs-smoke/*.png
+            ${{ runner.temp }}/obs-smoke/results.json
+            ${{ runner.temp }}/obs-smoke/obs.log

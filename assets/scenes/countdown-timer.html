@@ -16,7 +16,6 @@ Preview: previews/scenes/countdown-timer.png
   <title>Countdown Timer Scene</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap');
 
     :root {
       --accent: #0ea5e9;
@@ -40,14 +39,15 @@ Preview: previews/scenes/countdown-timer.png
       display: flex;
       align-items: center;
       justify-content: center;
-      font-family: 'Space Grotesk', sans-serif;
+      font-family: system-ui, sans-serif;
     }
 
     .wrapper {
       display: grid;
       gap: 1.4rem;
       text-align: center;
-      padding: 2rem;
+      padding: clamp(.75rem,3vw,3rem);
+      width: min(90vw, 1320px);
     }
 
     .headline {
@@ -58,19 +58,20 @@ Preview: previews/scenes/countdown-timer.png
     }
 
     .event {
-      font-size: clamp(2rem, 4vw, 3.3rem);
+      font-size: clamp(1.7rem, 5.3vw, 6rem);
+      overflow-wrap: anywhere;
       letter-spacing: -0.05em;
       font-weight: 700;
     }
 
     .timer {
       display: grid;
-      grid-template-columns: repeat(4, minmax(140px, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 1rem;
     }
 
     .unit {
-      padding: 1.6rem 1.4rem;
+      padding: clamp(.55rem,2.4vw,2.9rem) .25rem;
       border-radius: 18px;
       background: rgba(2, 6, 23, 0.45);
       border: 1px solid rgba(14, 165, 233, 0.4);
@@ -78,15 +79,16 @@ Preview: previews/scenes/countdown-timer.png
     }
 
     .unit-value {
-      font-size: 3rem;
+      font-size: clamp(1.4rem, 5vw, 5.8rem);
+      font-variant-numeric: tabular-nums;
       font-weight: 700;
       letter-spacing: 0.1em;
     }
 
     .unit-label {
       text-transform: uppercase;
-      letter-spacing: 0.3em;
-      font-size: 0.75rem;
+      letter-spacing: 0.13em;
+      font-size: clamp(.58rem,1.2vw,1.4rem);
       opacity: 0.7;
     }
 
@@ -119,7 +121,7 @@ Preview: previews/scenes/countdown-timer.png
         <div class="unit-label">Seconds</div>
       </div>
     </div>
-    <div class="note" id="note">Pass `timer=3600` or `timer=15:00` in the OBS Browser Source URL to customize this countdown without editing code.</div>
+    <div class="note" id="note">Thanks for joining us. We’ll be live when the countdown hits zero.</div>
   </div>
   <script>
     const params = new URLSearchParams(window.location.search);
@@ -127,7 +129,7 @@ Preview: previews/scenes/countdown-timer.png
     const subtitle = params.get('subtitle');
     const headline = params.get('headline');
     const accent = params.get('accent');
-    const timerParam = params.get('timer');
+    const timerParam = (params.get('timer') || '').trim().slice(0, 40);
 
     if (title) {
       document.getElementById('event').textContent = title;
@@ -151,21 +153,21 @@ Preview: previews/scenes/countdown-timer.png
         return Date.now() + (36 * 60 * 60 * 1000);
       }
 
-      if (/^\d+$/.test(value)) {
+      if (/^\d{1,8}$/.test(value)) {
         return Date.now() + (Number(value) * 1000);
       }
 
-      if (/^\d{1,2}:\d{2}$/.test(value)) {
+      if (/^\d{1,2}:[0-5]\d$/.test(value)) {
         const [minutes, seconds] = value.split(':').map(Number);
         return Date.now() + (((minutes * 60) + seconds) * 1000);
       }
 
-      if (/^\d{1,2}:\d{2}:\d{2}$/.test(value)) {
+      if (/^\d{1,2}:[0-5]\d:[0-5]\d$/.test(value)) {
         const [hours, minutes, seconds] = value.split(':').map(Number);
         return Date.now() + ((((hours * 60) + minutes) * 60 + seconds) * 1000);
       }
 
-      const parsedDate = new Date(value);
+      const parsedDate = /^\d{4}-\d{2}-\d{2}/.test(value) ? new Date(value) : new Date(NaN);
       return Number.isNaN(parsedDate.getTime()) ? Date.now() + (36 * 60 * 60 * 1000) : parsedDate.getTime();
     }
 
@@ -175,30 +177,23 @@ Preview: previews/scenes/countdown-timer.png
     const minutesEl = document.getElementById('minutes');
     const secondsEl = document.getElementById('seconds');
 
+    let tick = null;
     function updateTimer() {
+      clearTimeout(tick);
+      if (document.hidden) return;
       const diff = targetDate - Date.now();
-
-      if (diff <= 0) {
-        daysEl.textContent = '00';
-        hoursEl.textContent = '00';
-        minutesEl.textContent = '00';
-        secondsEl.textContent = '00';
-        return;
-      }
-
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-      const minutes = Math.floor((diff / (1000 * 60)) % 60);
-      const seconds = Math.floor((diff / 1000) % 60);
-
-      daysEl.textContent = String(days).padStart(2, '0');
-      hoursEl.textContent = String(hours).padStart(2, '0');
-      minutesEl.textContent = String(minutes).padStart(2, '0');
-      secondsEl.textContent = String(seconds).padStart(2, '0');
+      const total = Math.max(0, Math.ceil(diff / 1000));
+      const values = [Math.floor(total / 86400), Math.floor(total / 3600) % 24,
+        Math.floor(total / 60) % 60, total % 60];
+      [daysEl, hoursEl, minutesEl, secondsEl].forEach((el, index) => {
+        el.textContent = String(values[index]).padStart(2, '0');
+      });
+      if (total > 0) tick = setTimeout(updateTimer, Math.max(30, diff - (total - 1) * 1000));
     }
 
+    document.addEventListener('visibilitychange', updateTimer);
+    window.addEventListener('pageshow', updateTimer);
     updateTimer();
-    setInterval(updateTimer, 1000);
   </script>
 </body>
 </html>
