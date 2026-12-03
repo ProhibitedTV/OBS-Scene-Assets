@@ -6,6 +6,7 @@
     "assets:backfill": "node scripts/backfill-asset-metadata.js",
     "assets:generate": "node scripts/asset-tools.js generate",
     "assets:validate": "node scripts/asset-tools.js validate",
+    "test:starting-soon": "node scripts/test-starting-soon.js",
     "packs:generate": "node scripts/generate-suite-packs.js",
     "previews:generate": "node scripts/generate-preview.js",
     "previews:sync": "node scripts/backfill-preview-metadata.js",

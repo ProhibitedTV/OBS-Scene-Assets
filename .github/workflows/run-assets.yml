@@ -30,6 +30,11 @@ jobs:
       - name: Validate assets
         run: npm run assets:validate
 
+      - name: Exercise the Starting Soon Browser Source
+        run: npm run test:starting-soon
+        env:
+          OBS_TEST_LOCAL_NO_SANDBOX: "1"
+
       - name: Generate preview images
         run: npm run previews:generate
 

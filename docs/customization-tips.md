@@ -31,6 +31,28 @@ file:///C:/path/to/OBS-Scene-Assets/assets/alerts/twitch-subscription.html?title
 file:///C:/path/to/OBS-Scene-Assets/assets/scenes/countdown-timer.html?headline=Launch+Countdown&title=Creator+Roundtable+Begins+Soon&subtitle=Doors+open+when+the+timer+hits+zero&timer=10:00&accent=%230ea5e9
 ```
 
+### Animated Starting Soon Scene
+
+Use a 1920 × 1080 Browser Source. For the default scene, enable **Local file**
+and select `assets/scenes/starting-soon.html`. For query overrides, turn **Local
+file** off and paste a file URL with your own path:
+
+```text
+file:///C:/path/to/OBS-Scene-Assets/assets/scenes/starting-soon.html?title=Workshop+Starts+Soon&headline=Studio+02&timer=05:00&items=Sound+check%7CQ%26A+follows&accent=%2368ede1
+```
+
+- `timer` defaults to five minutes, starting when the page loads.
+- `target=2027-01-12T19%3A30%3A00Z` sets an explicit UTC deadline, overriding the
+  duration if it is valid and at most 24 hours ahead. Set it for your own event.
+  Use this mode to keep the same countdown even if OBS shuts down or refreshes
+  the source. Otherwise, turning those options off avoids restarting the timer
+  while switching scenes.
+- `items` rotates up to eight cues. `motion=off` freezes decorative motion; the
+  countdown and cues still update. The scene also respects reduced-motion
+  preferences and requests no external fonts or scripts.
+- At zero the scene shows **Ready to go live**. It does not start streaming or
+  change OBS scenes automatically.
+
 ### News Ticker
 
 ```text
