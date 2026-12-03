@@ -37,6 +37,9 @@ const puppeteer = require('puppeteer');
       await page.evaluate(()=>{window.testTime+=6000;document.dispatchEvent(new Event('visibilitychange'));});
       assert.equal(await page.$eval('#seconds', el=>el.textContent),'00');
     }
+    const location = pathToFileURL(path.resolve('assets/themes/newsroom/overlays/live-location-bug.html'));
+    await page.goto(location.href+'?location=Studio+West');
+    assert.equal(await page.$eval('#location', el=>el.textContent),'Studio West');
     assert.deepEqual(external,[]);
     assert.deepEqual(errors,[]);
     console.log('Core camera, intermission, and countdown layouts passed at three sizes, offline.');

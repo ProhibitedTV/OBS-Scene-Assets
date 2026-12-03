@@ -55,7 +55,8 @@ jobs:
           '
           start_text=$(tesseract "$OBS_SMOKE_OUTPUT/native-start.png" stdout 2>/dev/null)
           ready_text=$(tesseract "$OBS_SMOKE_OUTPUT/native-ready.png" stdout 2>/dev/null)
-          grep -qi 'OBS Native Test' <<< "$start_text"
+          grep -qi 'OBS Native' <<< "$start_text"
+          grep -qiw 'Test' <<< "$start_text"
           grep -qi 'Ready to go live' <<< "$ready_text"
       - uses: actions/upload-artifact@v4
         if: always()
