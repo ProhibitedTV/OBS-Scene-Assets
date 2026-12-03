@@ -35,6 +35,11 @@ jobs:
         env:
           OBS_TEST_LOCAL_NO_SANDBOX: "1"
 
+      - name: Exercise three core scene layouts
+        run: node scripts/test-core-scene-layout.js
+        env:
+          OBS_TEST_LOCAL_NO_SANDBOX: "1"
+
       - name: Generate preview images
         run: npm run previews:generate
 

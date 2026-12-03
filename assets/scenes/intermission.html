@@ -16,7 +16,7 @@ Preview: previews/scenes/intermission.png
   <title>Intermission Scene</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap');
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -26,7 +26,7 @@ Preview: previews/scenes/intermission.png
       display: flex;
       align-items: center;
       justify-content: center;
-      font-family: 'Outfit', sans-serif;
+      font-family: system-ui, sans-serif;
       overflow: hidden;
     }
 
@@ -39,9 +39,7 @@ Preview: previews/scenes/intermission.png
       border-radius: 32px;
       border: 1px solid rgba(148, 163, 184, 0.3);
       backdrop-filter: blur(18px);
-      width: 70vw;
-      min-width: 960px;
-      max-width: 1200px;
+      width: min(90vw, 1420px);
     }
 
     .left {
@@ -132,6 +130,12 @@ Preview: previews/scenes/intermission.png
       display: grid;
       gap: 0.8rem;
       font-size: 0.95rem;
+    }
+    @media (max-width: 1100px) {
+      .layout { gap: clamp(.7rem,2.1vw,1.4rem); padding: clamp(.8rem,2.4vw,1.8rem); }
+      .left,.right { gap: .8rem; min-width: 0; }
+      .panel { padding: .6rem .75rem; gap: .5rem; font-size: clamp(.72rem,1.65vw,1rem); }
+      .sponsor,.playlist { padding: .85rem; }
     }
   </style>
 </head>
